@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+perfil-de-prueba/
+.env
+.env.*
