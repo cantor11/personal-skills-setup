@@ -42,6 +42,14 @@ Consulta la documentación de [Codex](https://learn.chatgpt.com/docs/agent-confi
 
 ## MCPs de Obsidian, Gemini y frontend
 
+Para instalar las skills y registrar los puentes y `design-assets` en Codex y Antigravity, usa Python 3.11 o posterior y Node.js 22 o posterior.
+
+```sh
+python setup.py --mcp
+```
+
+En un perfil que ya tiene las skills, `python configure_mcp.py` instala únicamente esos MCPs. Puedes elegir Claude Code, OpenCode o Gemini CLI con `--client claude`, `--client opencode` o `--client gemini`. La opción `--client all` registra los cinco clientes.
+
 Con Obsidian y el plugin Local REST API activos, ejecuta `python configure_obsidian.py` con Python 3.11 o posterior. El configurador prueba el MCP por HTTPS antes de conectar los agentes. La [guía de MCPs](MCP.md) documenta la configuración local, la prueba de solo lectura y las herramientas de orquestación y frontend.
 
 ## Alcance del catálogo

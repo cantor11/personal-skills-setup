@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 
 
 PROJECT = Path(__file__).resolve().parent
@@ -182,7 +183,14 @@ def atomic_write(path, contents):
         temporary = Path(stream.name)
         stream.write(contents)
     try:
-        os.replace(temporary, path)
+        for attempt in range(6):
+            try:
+                os.replace(temporary, path)
+                break
+            except PermissionError as exc:
+                if getattr(exc, "winerror", None) not in (5, 32, 33) or attempt == 5:
+                    raise
+                time.sleep(0.05 * (2 ** attempt))
     finally:
         temporary.unlink(missing_ok=True)
 
@@ -433,6 +441,8 @@ def install_profile(args, sources, home, master, store, state_path):
         previous.mkdir()
         for name in sorted(changed):
             path = master / name
+            candidate = stage / name
+            record = {**desired[name], "digest": directory_digest(candidate)}
             if file_present(path):
                 if name not in owned or directory_digest(path) != known[name]["digest"]:
                     raise ValueError(f"Skill changed during setup; preserved {path}")
@@ -440,14 +450,18 @@ def install_profile(args, sources, home, master, store, state_path):
                 path.rename(backup)
             else:
                 backup = None
+            moved = False
             try:
-                (stage / name).rename(path)
+                candidate.rename(path)
+                moved = True
+                known[name] = record
+                save_state(state_path, state)
             except OSError:
+                if moved:
+                    path.rename(candidate)
                 if backup is not None:
                     backup.rename(path)
                 raise
-            known[name] = {**desired[name], "digest": directory_digest(path)}
-            save_state(state_path, state)
             print(f"Installed {name}")
         for name in sorted(retired):
             path = master / name
@@ -459,7 +473,11 @@ def install_profile(args, sources, home, master, store, state_path):
             backup.parent.mkdir(parents=True, exist_ok=True)
             path.rename(backup)
             del known[name]
-            save_state(state_path, state)
+            try:
+                save_state(state_path, state)
+            except OSError:
+                backup.rename(path)
+                raise
             print(f"Retired {name} to {backup}")
     install_rules(home, args.home is None, master, state, store, args.adopt_rules)
     save_state(state_path, state)
@@ -469,10 +487,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--home", type=Path, help="Use an isolated profile instead of the real home")
     parser.add_argument("--adopt-rules", action="store_true", help="Back up and replace existing global Markdown files")
+    parser.add_argument("--mcp", action="store_true", help="Also install the Gemini, Codex and design MCP servers")
+    parser.add_argument("--mcp-client", action="append", metavar="CLIENT", help="Select a client for --mcp, repeatable")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--check", action="store_true", help="Show install operations without writes or downloads")
     modes.add_argument("--verify-catalog", action="store_true", help="Fetch all pinned skills and check content without an install")
     args = parser.parse_args()
+    if args.mcp_client and not args.mcp:
+        parser.error("--mcp-client requires --mcp")
+    if args.mcp and args.verify_catalog:
+        parser.error("Use --mcp with an installation or --check")
     sources = catalog()
     if args.verify_catalog:
         with tempfile.TemporaryDirectory(prefix="personal-skills-") as workspace:
@@ -484,6 +508,15 @@ def main():
             print(f"Verified {len(names)} skills from {remote_count} pinned upstreams and the bundled guides")
     else:
         install(args, sources)
+        if args.mcp:
+            command = [sys.executable, str(PROJECT / "configure_mcp.py")]
+            if args.home:
+                command += ["--home", str(args.home)]
+            if args.check:
+                command.append("--check")
+            for client in args.mcp_client or ():
+                command.extend(["--client", client])
+            subprocess.run(command, check=True)
 
 
 if __name__ == "__main__":

@@ -15,5 +15,6 @@
 ## Verificar y publicar
 
 1. Ejecuta `python setup.py --verify-catalog` y después `python setup.py --home <perfil-temporal>` dos veces en un perfil nuevo. La segunda ejecución debe indicar cero instalaciones o cambios. Comprueba que los alias de skills y los Markdown de los agentes resuelven a las rutas maestras. Si retiras una entrada, prueba también contra un perfil que tuviera esa skill instalada.
+   Si cambian los servidores o su configurador, repite con `--mcp --mcp-client all`. Verifica la inicialización MCP, el listado de herramientas y una llamada representativa de cada servidor. Para delegar en vivo, usa un workspace de prueba y la sesión local de la CLI correspondiente.
 2. Revisa `git diff --check`, `git status --short` y el diff que vas a subir. Incluye en el commit el propósito del cambio y las comprobaciones. Publica únicamente un cambio probado y con valor para el catálogo. Si todo sigue vigente, deja el remoto tal como está.
 3. Con la autorización de mantenimiento de esta biblioteca, publica con un commit descriptivo y `git push origin main`. Si la rama avanzó desde tu revisión o hay protección de rama, conserva el trabajo y usa el flujo del remoto. Evita forzar el push y reporta el hash remoto, las altas, bajas y decisiones sobre solapamientos.

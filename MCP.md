@@ -20,16 +20,34 @@ Si el archivo usa una variante con comentarios que el configurador no procesa, c
 
 ## Orquestación y frontend
 
+`python setup.py --mcp` instala una copia compartida de los módulos incluidos en `mcp/` y registra los servidores en Codex y Antigravity. También puedes ejecutar el configurador por separado.
+
+```sh
+python configure_mcp.py
+python configure_mcp.py --client claude --client opencode
+python setup.py --home ./perfil-de-prueba --mcp --mcp-client all
+```
+
+| Cliente | Servidores registrados |
+| --- | --- |
+| Codex | `gemini-bridge`, `design-assets` |
+| Antigravity / Gemini CLI | `codex-bridge`, `design-assets` |
+| Claude Code / OpenCode | Ambos puentes y `design-assets` |
+
+Usa `python configure_mcp.py --check` para ver los cambios previstos y agrega `--client` para seleccionar los mismos clientes que usaste al instalar. Cada cliente usa las rutas globales de la tabla de Obsidian. Si tu configuración contiene comentarios JSONC que el instalador no puede procesar, agrega las entradas stdio según esa tabla y usa como primer argumento la ruta del servidor instalado. Conserva las demás entradas MCP del cliente.
+
+Los módulos se instalan en `~/.agents/.personal-skills-setup/mcp/` y funcionan directamente con Node. Los puentes usan las sesiones de las CLI de destino. Inicia sesión con `agy login` y `codex login` en el equipo donde vayas a delegar. Si el ejecutable de una CLI está fuera de `PATH` y de la ruta de instalación conocida, define `AGY_CLI_PATH` o `CODEX_CLI_PATH` en el entorno local del cliente. El modo predeterminado de Gemini es `plan` con sandbox terminal. Codex usa `read-only` para análisis, reanudación y revisión. El límite de delegación anidada por defecto es dos.
+
 Para stdio, indica el ejecutable apropiado para el sistema, como `npx.cmd` en Windows o `npx` en macOS/Linux. Para Streamable HTTP usa `url` en Codex, Claude Code y OpenCode, `httpUrl` en Gemini CLI y `serverUrl` en Antigravity. En OpenCode, una entrada remota usa `type: "remote"`.
 
 | Servidor | Configuración | Función |
 | --- | --- | --- |
-| `gemini-bridge` | `node` y el script local `~/.agents/mcp-servers/agent-bridge/gemini-bridge.mjs` en Codex | Cuota, modelos, delegación y reanudación en Antigravity |
-| `codex-bridge` | `node` y `~/.agents/mcp-servers/agent-bridge/codex-bridge.mjs` en Antigravity | Delegación desde Antigravity hacia Codex |
+| `gemini-bridge` | `node` y `agent-bridge/gemini-bridge.mjs` | Cuota, modelos, delegación y reanudación en Antigravity |
+| `codex-bridge` | `node` y `agent-bridge/codex-bridge.mjs` | Delegación, reanudación y revisión con Codex |
 | `motion` | Streamable HTTP, `https://mcp.motion.dev` | Documentación y ejemplos de Motion |
 | `shadcn` | `npx -y shadcn@latest mcp` | Componentes y registros según `components.json` del proyecto |
 | `magicui` | `npx -y @magicuidesign/mcp@latest` | Componentes del registro Magic UI |
 | `undraw` | `npx -y @saastemly/undraw-mcp` | Catálogo de ilustraciones SVG y recolor |
-| `design-assets` | `node` y `~/.agents/mcp-servers/design-assets/server.mjs` | 3dicons, Open Peeps y registros de Motion Primitives, Magic UI y Aceternity UI |
+| `design-assets` | `node` y `design-assets/server.mjs` | 3dicons, Open Peeps y registros de Motion Primitives, Magic UI y Aceternity UI |
 
-Los puentes y `design-assets` usan módulos locales de la estación. En otro equipo restaura sus carpetas completas desde tu copia local, incluidas las dependencias y el catálogo que acompaña a `design-assets`. Inicia sesión en Codex y Antigravity con sus CLIs para habilitar los puentes. Para reproducir el acceso a los registros sin `design-assets`, configura los registros habilitados en el `components.json` del proyecto y usa el MCP `shadcn`. `21st` es una CLI aparte. Consulta [Motion](https://github.com/motiondivision/ai-kit), [shadcn](https://ui.shadcn.com/docs/mcp), [Magic UI](https://magicui.design/docs/mcp) y [21st](https://github.com/21st-dev/cli).
+`design-assets` incluye el índice de iconos y consulta fuentes públicas para recuperar PNG, SVG y datos de los registros. Al pedir un archivo, elige un destino nuevo dentro de una carpeta existente del workspace del MCP. Los MCP adicionales de la tabla y la CLI `21st` se configuran con sus canales de origen. Referencias de [3dicons](https://github.com/realvjy/3dicons), [Open Peeps en DiceBear](https://www.dicebear.com/styles/open-peeps/), [shadcn](https://ui.shadcn.com/docs/mcp), [Antigravity CLI](https://antigravity.google/docs/cli/headless/) y [Codex CLI](https://learn.chatgpt.com/docs/cli/reference).
