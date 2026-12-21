@@ -71,7 +71,17 @@ def catalog():
             selected.add(directory)
         if "." in selected and len(selected) != 1:
             raise ValueError(f"A root skill must be the only entry in {repo}")
-    return data["sources"]
+    sources = data["sources"]
+    for folder in sorted((PROJECT / "bundled").glob("*/")):
+        name, _, _ = read_metadata(folder / "SKILL.md")
+        if name != folder.name or name in seen:
+            raise ValueError(f"Invalid or duplicate bundled skill: {folder.name}")
+        seen.add(name)
+        sources.append({
+            "repo": "cantor11/personal-skills-setup", "rev": directory_digest(folder),
+            "skills": {name: name}, "bundled": True,
+        })
+    return sources
 
 
 def git(*args, cwd, output=None):
@@ -325,7 +335,10 @@ def fetch_groups(sources, selected, stage):
     with ThreadPoolExecutor(max_workers=4) as pool:
         for source in sources:
             names = source["skills"].keys() & selected
-            if names:
+            if source.get("bundled"):
+                for name in names:
+                    shutil.copytree(PROJECT / "bundled" / name, stage / name)
+            elif names:
                 jobs.append(pool.submit(fetch_source, source, sorted(names), stage))
         for job in jobs:
             job.result()
@@ -467,7 +480,8 @@ def main():
             names = {name for source in sources for name in source["skills"]}
             fetch_groups(sources, names, stage)
             validate_duplicates(stage / name for name in sorted(names))
-            print(f"Verified {len(names)} skills from {len(sources)} pinned GitHub sources")
+            remote_count = sum(not source.get("bundled", False) for source in sources)
+            print(f"Verified {len(names)} skills from {remote_count} pinned upstreams and the bundled guides")
     else:
         install(args, sources)
 

@@ -40,8 +40,12 @@ Si ya tienes una carpeta de skills independiente, compara cada skill por nombre 
 
 Consulta la documentación de [Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [Claude Code](https://code.claude.com/docs/en/memory), [OpenCode](https://opencode.ai/docs/skills/), [Gemini CLI](https://geminicli.com/docs/cli/gemini-md/) y [Antigravity](https://antigravity.google/docs/skills/).
 
+## MCPs de Obsidian, Gemini y frontend
+
+Con Obsidian y el plugin Local REST API activos, ejecuta `python configure_obsidian.py` con Python 3.11 o posterior. El configurador prueba el MCP por HTTPS antes de conectar los agentes. La [guía de MCPs](MCP.md) documenta la configuración local, la prueba de solo lectura y las herramientas de orquestación y frontend.
+
 ## Alcance del catálogo
 
 La selección inicial parte de la biblioteca compartida de usuario. Los upstreams quedan referenciados en el manifiesto y conservan sus licencias. Las skills propias de plugins, las integraciones ligadas a una cuenta, el material local o sincronizado sin origen público verificable y los ajustes de cada máquina se recuperan desde sus canales originales. Algunas skills requieren su CLI, plugin, API o conector en el momento de usarlas.
 
-El catálogo elige una edición por ID y elimina copias de distintas plataformas de una misma fuente. También evita solapamientos confirmados, como las variantes de Obsidian, las guías de React de Vercel replicadas en colecciones generales y las variantes de instalación de Claude Mem o Ponytail. Conserva `continuous-learning-v2` como versión vigente y una selección de OpenMontage que tiene sentido fuera de ese proyecto. La skill oficial `openai-cli` incorpora operaciones de la API desde la terminal, como consultas de lotes y manejo de archivos. Consulta la [guía de mantenimiento](MANTENIMIENTO.md) para actualizar, revisar y publicar el catálogo.
+El catálogo elige una edición por ID y elimina copias de distintas plataformas de una misma fuente. También evita solapamientos confirmados, como las variantes de Obsidian, las guías de React de Vercel replicadas en colecciones generales y las variantes de instalación de Claude Mem o Ponytail. Motion se instala una sola vez con el ID oficial `animate`. `animejs` cubre su API y motor específicos. `bundled/` contiene las guías de orquestación y de los registros elegidos. Consulta la [guía de mantenimiento](MANTENIMIENTO.md) para actualizar, revisar y publicar el catálogo.

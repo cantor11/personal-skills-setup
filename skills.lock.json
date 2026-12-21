@@ -311,7 +311,6 @@
       "skills": {
         "canvas-procedural-animation": ".agents/skills/canvas-procedural-animation",
         "d3-viz": ".agents/skills/d3-viz",
-        "framer-motion": ".agents/skills/framer-motion",
         "gsap-core": ".agents/skills/gsap-core",
         "lottie-bodymovin": ".agents/skills/lottie-bodymovin",
         "manimce-best-practices": ".agents/skills/manimce-best-practices",
@@ -320,6 +319,13 @@
         "threejs-fundamentals": ".agents/skills/threejs-fundamentals",
         "threejs-postprocessing": ".agents/skills/threejs-postprocessing",
         "threejs-shaders": ".agents/skills/threejs-shaders"
+      }
+    },
+    {
+      "repo": "charlesdove977/animejs-claude-skill",
+      "rev": "a9b63ffd2873832e2cb41a1f3bdd12f6ad63966a",
+      "skills": {
+        "animejs": "skill"
       }
     },
     {
@@ -475,6 +481,13 @@
         "ctx-search": "skills/ctx-search",
         "ctx-stats": "skills/ctx-stats",
         "ctx-upgrade": "skills/ctx-upgrade"
+      }
+    },
+    {
+      "repo": "motiondivision/ai-kit",
+      "rev": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "skills": {
+        "animate": "skills/animate"
       }
     },
     {
