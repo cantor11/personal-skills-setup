@@ -28,6 +28,37 @@ CLIENTS = {
     "claude": tuple(ENTRYPOINTS),
     "opencode": tuple(ENTRYPOINTS),
 }
+FRONTEND_PACKAGES = {
+    "shadcn": ("shadcn", "shadcn@4.24.1", "mcp"),
+    "magicui": ("@magicuidesign/mcp", "@magicuidesign/mcp@2.1.2"),
+    "undraw": ("@saastemly/undraw-mcp", "@saastemly/undraw-mcp@1.0.0"),
+}
+MOTION = "https://mcp.motion.dev"
+
+
+def frontend_entries(node, previous):
+    if os.name == "nt":
+        npx = Path(node).parent / "node_modules" / "npm" / "bin" / "npx-cli.js"
+        if not npx.is_file():
+            raise ValueError("Install Node.js with npm to enable the frontend MCPs on Windows")
+        command = node
+        prefix = [str(npx), "-y"]
+    else:
+        command = shutil.which("npx")
+        if not command:
+            raise ValueError("Install npm and expose npx on PATH to enable the frontend MCPs")
+        prefix = ["-y"]
+    motion = previous.get("motion", {})
+    entries = {"motion": motion if (motion.get("url") or motion.get("serverUrl")) == MOTION else {"url": MOTION}}
+    for name, (package, version, *suffix) in FRONTEND_PACKAGES.items():
+        current = previous.get(name, {})
+        args = current.get("args", [])
+        matches = [arg for arg in args if arg == package or arg.startswith(package + "@")]
+        if matches and all(arg in args for arg in suffix):
+            entries[name] = current
+        else:
+            entries[name] = {"command": command, "args": [*prefix, version, *suffix]}
+    return entries
 
 
 def managed_entry(entry, name, installed, legacy):
@@ -78,7 +109,7 @@ def toml_entries(original, path, entries, owned):
     return text.encode()
 
 
-def configuration(home, clients, node, installed, use_environment):
+def configuration(home, clients, node, installed, use_environment, frontend):
     def root(variable, default):
         return Path(os.environ.get(variable, default)).expanduser() if use_environment else default
 
@@ -94,7 +125,11 @@ def configuration(home, clients, node, installed, use_environment):
         commands = {name: {"command": node, "args": [str(installed / ENTRYPOINTS[name])]} for name in names}
         if client == "codex":
             commands["gemini-bridge"]["tool_timeout_sec"] = 945
-            plans[codex_file] = toml_entries(original_bytes(codex_file), codex_file, commands, owned)
+            old = original_bytes(codex_file)
+            if frontend:
+                previous = tomllib.loads(old.decode("utf-8-sig")).get("mcp_servers", {}) if old else {}
+                commands.update(frontend_entries(node, previous))
+            plans[codex_file] = toml_entries(old, codex_file, commands, owned)
         elif client == "opencode":
             files = open_files or [open_home / "opencode.json"]
             commands = {name: {"type": "local", "command": [node, *value["args"]], "enabled": True}
@@ -113,11 +148,15 @@ def configuration(home, clients, node, installed, use_environment):
             }[client]
             if client == "claude":
                 commands = {name: {"type": "stdio", **value} for name, value in commands.items()}
-            plans[path] = json_entries(original_bytes(path), path, "mcpServers", commands, owned)
+            old = original_bytes(path)
+            if frontend and client == "antigravity":
+                previous = json.loads(old.decode("utf-8-sig")).get("mcpServers", {}) if old else {}
+                commands.update(frontend_entries(node, previous))
+            plans[path] = json_entries(old, path, "mcpServers", commands, owned)
     return plans
 
 
-def install(home, clients, node, use_environment, check):
+def install(home, clients, node, use_environment, check, frontend=False):
     store = home / ".agents" / ".personal-skills-setup"
     installed = store / "mcp"
     for path in (store.parent, store, installed, installed / "agent-bridge", installed / "design-assets"):
@@ -126,7 +165,7 @@ def install(home, clients, node, use_environment, check):
 
     def update():
         changes = {installed / part: (PROJECT / "mcp" / part).read_bytes() for part in FILES}
-        changes.update(configuration(home, clients, node, installed, use_environment))
+        changes.update(configuration(home, clients, node, installed, use_environment, frontend))
         originals = {path: original_bytes(path) for path in changes}
         pending = [path for path, content in changes.items() if originals[path] != content]
         if not check:
@@ -158,6 +197,7 @@ def main():
     parser.add_argument("--home", type=Path)
     parser.add_argument("--client", action="append", choices=(*CLIENTS, "all"))
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--frontend", action="store_true", help="Register the additional frontend MCPs in Codex and Antigravity")
     args = parser.parse_args()
     home = (args.home or Path.home()).expanduser().resolve()
     clients = tuple(CLIENTS) if "all" in (args.client or []) else tuple(dict.fromkeys(args.client or ["codex", "antigravity"]))
@@ -167,7 +207,7 @@ def main():
     version = subprocess.check_output([node, "--version"], text=True).strip()
     if int(version.lstrip("v").split(".")[0]) < 22:
         parser.error("Node.js 22 or later is required")
-    install(home, clients, node, args.home is None, args.check)
+    install(home, clients, node, args.home is None, args.check, args.frontend)
 
 
 if __name__ == "__main__":

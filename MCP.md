@@ -1,5 +1,7 @@
 # Configuración global de MCP
 
+`python setup.py --full` reproduce la configuración compartida de los cinco clientes. Incluye los MCP complementarios de frontend en Codex y Antigravity. Si hay varios vaults con Local REST API, selecciona el correcto con `--obsidian-plugin-config`. El modo `--check` muestra los cambios previstos de skills y del perfil MCP, y deja la comprobación del servicio de Obsidian para la instalación.
+
 ## Obsidian
 
 1. Abre el vault en Obsidian y activa Local REST API. Usa su servidor HTTPS local con MCP. El transportador lee la clave de API y el certificado público desde la configuración del plugin. La conexión HTTPS confía específicamente en ese certificado, comprueba el nombre del host y restringe el destino a `127.0.0.1`. [Plugin Local REST API](https://github.com/coddingtonbear/obsidian-local-rest-api)
@@ -45,9 +47,9 @@ Para stdio, indica el ejecutable apropiado para el sistema, como `npx.cmd` en Wi
 | `gemini-bridge` | `node` y `agent-bridge/gemini-bridge.mjs` | Cuota, modelos, delegación y reanudación en Antigravity |
 | `codex-bridge` | `node` y `agent-bridge/codex-bridge.mjs` | Delegación, reanudación y revisión con Codex |
 | `motion` | Streamable HTTP, `https://mcp.motion.dev` | Documentación y ejemplos de Motion |
-| `shadcn` | `npx -y shadcn@latest mcp` | Componentes y registros según `components.json` del proyecto |
-| `magicui` | `npx -y @magicuidesign/mcp@latest` | Componentes del registro Magic UI |
-| `undraw` | `npx -y @saastemly/undraw-mcp` | Catálogo de ilustraciones SVG y recolor |
+| `shadcn` | `npx -y shadcn@4.24.1 mcp` | Componentes y registros según `components.json` del proyecto |
+| `magicui` | `npx -y @magicuidesign/mcp@2.1.2` | Componentes del registro Magic UI |
+| `undraw` | `npx -y @saastemly/undraw-mcp@1.0.0` | Catálogo de ilustraciones SVG y recolor |
 | `design-assets` | `node` y `design-assets/server.mjs` | 3dicons, Open Peeps y registros de Motion Primitives, Magic UI y Aceternity UI |
 
-`design-assets` incluye el índice de iconos y consulta fuentes públicas para recuperar PNG, SVG y datos de los registros. Al pedir un archivo, elige un destino nuevo dentro de una carpeta existente del workspace del MCP. Los MCP adicionales de la tabla y la CLI `21st` se configuran con sus canales de origen. Referencias de [3dicons](https://github.com/realvjy/3dicons), [Open Peeps en DiceBear](https://www.dicebear.com/styles/open-peeps/), [shadcn](https://ui.shadcn.com/docs/mcp), [Antigravity CLI](https://antigravity.google/docs/cli/headless/) y [Codex CLI](https://learn.chatgpt.com/docs/cli/reference).
+`design-assets` incluye el índice de iconos y consulta fuentes públicas para recuperar PNG, SVG y datos de los registros. Al pedir un archivo, elige un destino nuevo dentro de una carpeta existente del workspace del MCP. Los servidores npm del perfil completo descargan su paquete en el primer arranque. La CLI `21st` se instala por separado. Referencias de [3dicons](https://github.com/realvjy/3dicons), [Open Peeps en DiceBear](https://www.dicebear.com/styles/open-peeps/), [shadcn](https://ui.shadcn.com/docs/mcp), [Magic UI](https://magicui.design/docs/mcp), [unDraw MCP](https://www.npmjs.com/package/@saastemly/undraw-mcp), [Antigravity CLI](https://antigravity.google/docs/cli/headless/) y [Codex CLI](https://learn.chatgpt.com/docs/cli/reference).

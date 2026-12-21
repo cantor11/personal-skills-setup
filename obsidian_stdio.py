@@ -26,6 +26,8 @@ def plugin_path():
         return active[0]
     if len(existing) == 1:
         return existing[0]
+    if not existing:
+        raise FileNotFoundError("Local REST API is not configured for an Obsidian vault")
     raise ValueError("Select one Local REST API vault using --plugin-config")
 
 

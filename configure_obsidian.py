@@ -113,10 +113,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--home", type=Path, help="Use an isolated profile for the agent configurations")
     parser.add_argument("--plugin-config", type=Path, help="Select a specific Obsidian plugin data.json")
+    parser.add_argument("--if-ready", action="store_true", help="Defer setup when the local plugin is unavailable")
     args = parser.parse_args()
     home = (args.home or Path.home()).expanduser().resolve()
     override = args.plugin_config.expanduser().resolve() if args.plugin_config else None
-    probe(Obsidian(override or plugin_path()))
+    try:
+        probe(Obsidian(override or plugin_path()))
+    except (FileNotFoundError, ConnectionRefusedError, TimeoutError):
+        if not args.if_ready or override:
+            raise
+        print("Obsidian pending: open a vault with Local REST API enabled, then rerun setup")
+        return
     configure(home, args.home is None, override)
 
 

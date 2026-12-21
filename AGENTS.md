@@ -1,5 +1,9 @@
 # Instrucciones globales de trabajo
 
+## Instalar este entorno
+
+Cuando el usuario pida instalar, configurar, restaurar o actualizar el entorno desde `cantor11/personal-skills-setup`, clona el repositorio o actualiza un checkout limpio con `git pull --ff-only`. Desde el checkout ejecuta `python setup.py --full --check` y después `python setup.py --full`. Repite el chequeo y confirma el estado de las skills, las reglas maestras y los MCPs. Si Obsidian queda pendiente, informa qué requisito local falta. Conserva las reglas y configuraciones existentes y usa las sesiones locales de Codex y Antigravity para los puentes.
+
 ## Skills compartidas
 
 Usa `~/.agents/skills/` como carpeta maestra de skills de usuario. Codex, Claude Code, OpenCode y Gemini/Antigravity deben consumir esa misma biblioteca. Mantén en cada repositorio las skills que solo tienen sentido para ese proyecto.

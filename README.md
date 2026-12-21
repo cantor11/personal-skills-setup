@@ -2,6 +2,14 @@
 
 Instala una biblioteca común para Codex, Claude Code, OpenCode y Gemini/Antigravity. `skills.lock.json` fija el repositorio, el commit completo y la carpeta de cada skill. `AGENTS.md` contiene las instrucciones maestras portables.
 
+## Pedir la instalación a un agente
+
+> Instala mi entorno global desde https://github.com/cantor11/personal-skills-setup y verifica que quede listo.
+
+El repositorio incluye esa instrucción en `AGENTS.md`. La entrada completa es `python setup.py --full`. Usa Git, Python 3.11 o posterior y Node.js 22 o posterior con npm. Conecta las skills y el Markdown maestro, configura los puentes y `design-assets` para los clientes correspondientes y añade Motion, shadcn, Magic UI y unDraw en Codex y Antigravity. También configura Obsidian si el vault local tiene Local REST API activo. Si el plugin aún no está disponible, el instalador informa el pendiente y puedes volver a ejecutar el mismo comando cuando esté listo.
+
+Instala los clientes y sus CLIs desde sus fuentes oficiales e inicia sesión localmente. Para replicar también la CLI `21st`, usa `npm install -g @21st-dev/cli@1.19.6`. Los vaults, plugins privados, preferencias particulares y credenciales se recuperan en el equipo de destino. [Guía de MCPs](MCP.md)
+
 ## Instalar o actualizar
 
 Necesitas Git y Python 3.10 o posterior. Usa `py -3` en Windows si tu instalación registra `py` en lugar de `python`.

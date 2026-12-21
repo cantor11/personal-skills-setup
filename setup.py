@@ -489,10 +489,18 @@ def main():
     parser.add_argument("--adopt-rules", action="store_true", help="Back up and replace existing global Markdown files")
     parser.add_argument("--mcp", action="store_true", help="Also install the Gemini, Codex and design MCP servers")
     parser.add_argument("--mcp-client", action="append", metavar="CLIENT", help="Select a client for --mcp, repeatable")
+    parser.add_argument("--full", action="store_true", help="Install the shared skills, MCPs for all clients, and Obsidian when ready")
+    parser.add_argument("--obsidian-plugin-config", type=Path, help="Select the local Obsidian vault for --full")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--check", action="store_true", help="Show install operations without writes or downloads")
     modes.add_argument("--verify-catalog", action="store_true", help="Fetch all pinned skills and check content without an install")
     args = parser.parse_args()
+    if (args.mcp or args.full) and sys.version_info < (3, 11):
+        parser.error("Python 3.11 or later is required for MCP configuration")
+    if args.full and (args.mcp or args.mcp_client or args.verify_catalog):
+        parser.error("--full already selects the MCPs and cannot be combined with --verify-catalog")
+    if args.obsidian_plugin_config and not args.full:
+        parser.error("--obsidian-plugin-config requires --full")
     if args.mcp_client and not args.mcp:
         parser.error("--mcp-client requires --mcp")
     if args.mcp and args.verify_catalog:
@@ -508,14 +516,21 @@ def main():
             print(f"Verified {len(names)} skills from {remote_count} pinned upstreams and the bundled guides")
     else:
         install(args, sources)
-        if args.mcp:
-            command = [sys.executable, str(PROJECT / "configure_mcp.py")]
-            if args.home:
-                command += ["--home", str(args.home)]
+        profile = ["--home", str(args.home)] if args.home else []
+        if args.mcp or args.full:
+            command = [sys.executable, str(PROJECT / "configure_mcp.py"), *profile]
             if args.check:
                 command.append("--check")
-            for client in args.mcp_client or ():
-                command.extend(["--client", client])
+            if args.full:
+                command.extend(["--client", "all", "--frontend"])
+            else:
+                for client in args.mcp_client or ():
+                    command.extend(["--client", client])
+            subprocess.run(command, check=True)
+        if args.full and not args.check:
+            command = [sys.executable, str(PROJECT / "configure_obsidian.py"), *profile, "--if-ready"]
+            if args.obsidian_plugin_config:
+                command.extend(["--plugin-config", str(args.obsidian_plugin_config)])
             subprocess.run(command, check=True)
 
 
